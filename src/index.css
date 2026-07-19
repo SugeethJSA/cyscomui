@@ -90,7 +90,7 @@ img, video {
 
   .floating-nav {
     @apply bg-black/90 rounded-lg border border-green-400/30 shadow-lg;
-    box-shadow: 0 8px 16px rgba(0, 255, 65, 0.1);
+    box-shadow: 0 8px 16px rgba(0, 81, 255, 0.1);
   }
 
   .absolute-center {

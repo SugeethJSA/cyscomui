@@ -29,7 +29,7 @@ const Navbar = ({
 
   const { y: currentScrollY } = useWindowScroll();
   const [isNavVisible, setIsNavVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollY = useRef(0);
 
   const toggleAudioIndicator = () => {
     setIsAudioPlaying((prev) => !prev);
@@ -37,29 +37,32 @@ const Navbar = ({
   };
 
   useEffect(() => {
-    if (audioElementRef.current) {
-      if (isAudioPlaying) {
-        audioElementRef.current.play();
-      } else {
-        audioElementRef.current.pause();
-      }
+    if (isAudioPlaying) {
+      audioElementRef.current?.play();
+    } else {
+      audioElementRef.current?.pause();
     }
   }, [isAudioPlaying]);
+
+  // Initialize lastScrollY on first render to avoid hiding navbar when returning to a scrolled page
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+  }, []);
 
   useEffect(() => {
     if (currentScrollY === 0) {
       setIsNavVisible(true);
       navContainerRef.current?.classList.remove("floating-nav");
-    } else if (currentScrollY > lastScrollY && currentScrollY > window.innerHeight) {
+    } else if (currentScrollY > lastScrollY.current && currentScrollY > window.innerHeight) {
       setIsNavVisible(false);
       navContainerRef.current?.classList.add("floating-nav");
-    } else if (currentScrollY < lastScrollY) {
+    } else if (currentScrollY < lastScrollY.current) {
       setIsNavVisible(true);
       navContainerRef.current?.classList.add("floating-nav");
     }
 
-    setLastScrollY(currentScrollY);
-  }, [currentScrollY, lastScrollY]);
+    lastScrollY.current = currentScrollY;
+  }, [currentScrollY]);
 
   useEffect(() => {
     if (navContainerRef.current) {
@@ -76,7 +79,8 @@ const Navbar = ({
     <>
       <div
         ref={navContainerRef}
-        className="fixed inset-x-0 top-4 z-50 h-16 border-none transition-all duration-700 sm:inset-x-6"
+        className="fixed inset-x-0 top-4 h-16 border-none transition-colors duration-700 sm:inset-x-6"
+        style={{ zIndex: 9999 }}
       >
         <header className="absolute top-1/2 w-full -translate-y-1/2">
           <nav className="flex size-full items-center justify-between p-4">

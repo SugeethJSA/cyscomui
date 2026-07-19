@@ -8,10 +8,15 @@ export const PhotoCarousel = ({
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovering, setIsHovering] = useState(false);
+  const [isFlipped, setIsFlipped] = useState(false);
   const containerRef = useRef(null);
 
   useEffect(() => {
-    if (isHovering || !content?.length) return;
+    setIsFlipped(false);
+  }, [activeIndex]);
+
+  useEffect(() => {
+    if (isHovering || isFlipped || !content?.length) return;
     const interval = setInterval(() => {
       setActiveIndex(prev => (prev + 1) % content.length);
     }, 4000);
@@ -55,7 +60,7 @@ export const PhotoCarousel = ({
       onTouchStart={() => setIsHovering(true)}
       onTouchEnd={() => setIsHovering(false)}
     >
-      <div className="relative h-[450px] md:h-[600px] mb-8 rounded-xl overflow-hidden">
+      <div className="relative h-[450px] md:h-[600px] mb-8 rounded-xl overflow-hidden" style={{ perspective: "1000px" }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={activeIndex}
@@ -64,30 +69,67 @@ export const PhotoCarousel = ({
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
             className="absolute inset-0 w-full h-full"
+            style={{ perspective: "1000px" }}
           >
-            <div className="relative w-full h-full bg-gradient-to-br from-blue-900/20 via-indigo-900/20 to-black/40 rounded-xl overflow-hidden">
-              <div className="absolute inset-0">
-                {content[activeIndex].content}
+            <motion.div 
+              className="relative w-full h-full transition-transform duration-700 cursor-pointer"
+              style={{ transformStyle: 'preserve-3d' }}
+              animate={{ rotateY: isFlipped ? 180 : 0 }}
+              onClick={() => setIsFlipped(!isFlipped)}
+            >
+              {/* Front of the card */}
+              <div 
+                className="absolute inset-0 w-full h-full bg-gradient-to-br from-blue-900/20 via-indigo-900/20 to-black/40 rounded-xl overflow-hidden"
+                style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+              >
+                <div className="absolute inset-0">
+                  {content[activeIndex].content}
+                </div>
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+
+                <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.5 }}
+                  >
+                    <h3 className="font-zentry text-2xl md:text-3xl font-black uppercase text-white mb-2">
+                      {content[activeIndex].title}
+                    </h3>
+                    <p className="font-general text-sm md:text-base text-white/80 line-clamp-2">
+                      {content[activeIndex].description}
+                    </p>
+                    <div className="mt-4 text-blue-300 font-general text-sm flex items-center gap-2">
+                      <span>Click to reveal details</span>
+                      <svg className="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    </div>
+                  </motion.div>
+                </div>
               </div>
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-
-              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5 }}
-                >
-                  <h3 className="font-zentry text-2xl md:text-3xl font-black uppercase text-white mb-2">
-                    {content[activeIndex].title}
-                  </h3>
-                  <p className="font-general text-sm md:text-base text-white/80 line-clamp-2">
-                    {content[activeIndex].description}
-                  </p>
-                </motion.div>
+              {/* Back of the card */}
+              <div 
+                className="absolute inset-0 w-full h-full bg-gradient-to-br from-slate-900 via-blue-950 to-black rounded-xl overflow-hidden border-2 border-blue-500/30 p-6 md:p-12 flex flex-col justify-center items-center"
+                style={{ 
+                  backfaceVisibility: 'hidden', 
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg)'
+                }}
+              >
+                <h3 className="font-zentry text-3xl md:text-4xl font-black uppercase text-blue-400 mb-6 text-center">
+                  {content[activeIndex].title}
+                </h3>
+                <div className="font-general text-base md:text-lg text-white/90 leading-relaxed text-center max-w-3xl mx-auto overflow-y-auto">
+                  {content[activeIndex].description}
+                </div>
+                <div className="mt-8 text-white/50 font-general text-sm flex items-center justify-center gap-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                  <span>Click to flip back</span>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </AnimatePresence>
       </div>

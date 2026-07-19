@@ -53,16 +53,30 @@ const AnimatedLogo = ({ logoSrc = "/img/logo.png", triggerSelector = "#hero" }) 
 
   }, { scope: containerRef });
 
+  const isVideo = logoSrc?.endsWith('.webm') || logoSrc?.endsWith('.mp4');
+
   return (
     <div ref={containerRef} className="z-[100] relative origin-center will-change-transform">
-      <img
-        ref={imgRef}
-        src={logoSrc}
-        alt="Logo"
-        className="w-8 h-8 md:w-10 md:h-10 rounded-full"
-        loading="lazy"
-        decoding="async"
-      />
+      {isVideo ? (
+        <video
+          ref={imgRef}
+          src={logoSrc}
+          className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+        />
+      ) : (
+        <img
+          ref={imgRef}
+          src={logoSrc}
+          alt="Logo"
+          className="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+      )}
     </div>
   );
 };

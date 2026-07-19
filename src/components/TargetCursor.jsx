@@ -15,14 +15,21 @@ const TargetCursor = ({ targetSelector = '.cursor-target', spinDuration = 2, hid
     []
   );
 
+  const xTo = useRef(null);
+  const yTo = useRef(null);
+
+  useEffect(() => {
+    if (cursorRef.current) {
+      xTo.current = gsap.quickTo(cursorRef.current, "x", { duration: 0.1, ease: 'power3.out' });
+      yTo.current = gsap.quickTo(cursorRef.current, "y", { duration: 0.1, ease: 'power3.out' });
+    }
+  }, []);
+
   const moveCursor = useCallback((x, y) => {
-    if (!cursorRef.current) return;
-    gsap.to(cursorRef.current, {
-      x,
-      y,
-      duration: 0.1,
-      ease: 'power3.out'
-    });
+    if (xTo.current && yTo.current) {
+      xTo.current(x);
+      yTo.current(y);
+    }
   }, []);
 
   useEffect(() => {
