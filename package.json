@@ -1,6 +1,6 @@
 {
   "name": "@cyscomvit/cyscomui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "main": "./dist/cyscomui.umd.cjs",
   "module": "./dist/cyscomui.js",
