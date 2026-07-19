@@ -1,2 +1,2 @@
-1.1.0
-Performance Upgrades to all the components and added new features to improve user experience.
+1.1.1
+Fix CI pipeline issue and push missed tag from 1.1.0 release
